@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>やさしい日本語の窓口 / Plain Japanese Window</title>
 <style>
-:root{--bg:#f6f8fb;--card:#fff;--ink:#1d2433;--sub:#5b6577;--accent:#1a73e8;--line:#dde3ee;--ok:#188038}
-@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2030;--ink:#e9edf5;--sub:#9aa5ba;--accent:#8ab4f8;--line:#2d3550;--ok:#81c995}}
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1d2433;--sub:#5b6577;--accent:#1a73e8;--line:#dde3ee;--ok:#188038;--warn:#d93025}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2030;--ink:#e9edf5;--sub:#9aa5ba;--accent:#8ab4f8;--line:#2d3550;--ok:#81c995;--warn:#f28b82}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"Hiragino Sans",sans-serif}
 main{max-width:960px;margin:0 auto;padding:20px 16px 60px}
@@ -15,7 +15,7 @@ h1{font-size:24px;margin:8px 0 2px}
 .sub{color:var(--sub);margin:0 0 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-select,input[type=password],input[type=file],textarea{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+select,input#key,input[type=file],textarea{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 textarea{width:100%;min-height:110px}
 button{font:inherit;padding:10px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
 button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
@@ -29,6 +29,10 @@ h2{font-size:15px;color:var(--sub);margin:0 0 6px}
 .pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--sub)}
 #status{color:var(--sub);min-height:1.5em}
 #mode{margin:8px 0 0}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{padding:6px 10px;margin:6px 0;border-radius:6px;background:var(--bg);border-left:4px solid var(--ok)}
+.chk li.warn{border-left-color:var(--warn)}
+.chk small{color:var(--sub)}
 img#prev{max-width:100%;max-height:220px;border-radius:8px;display:none;margin-top:8px}
 </style>
 </head>
@@ -68,9 +72,11 @@ img#prev{max-width:100%;max-height:220px;border-radius:8px;display:none;margin-t
     <div class="card"><h2 id="mt-title"></h2><div id="native"></div></div>
   </div>
   <div class="card"><h2 id="t-todo"></h2><ul class="todo" id="todo"></ul></div>
+  <div class="card" id="checkcard"><h2 id="t-check"></h2><p id="checksum" style="margin:0 0 4px"></p><ul class="chk" id="check"></ul><p class="sub" id="checknote" style="margin:6px 0 0;font-size:14px"></p></div>
 </div>
 </main>
 
+<script src="check.js"></script>
 <script>
 /* ---------- UI strings (ja / en) ---------- */
 const UI={
@@ -80,14 +86,22 @@ const UI={
   modeDemo:"デモモード: キーが無いので、見本の結果を表示します。キーを入れると Gemini が実際に読みます。",
   modeLive:"Gemini モード: キーは このタブの中だけに置かれ、Google の API にだけ送られます。",
   needInput:"写真か文面を入れてください",demoShown:"デモ表示（APIキー未入力）",demoFallback:"デモ表示（この母語の見本は英語です）",
-  working:"Gemini が読んでいます…",done:"Gemini で作成しました",error:"エラー: ",toggle:"English",noDeadline:"期限の記載なし"},
+  working:"Gemini が読んでいます…",done:"Gemini で作成しました",error:"エラー: ",toggle:"English",noDeadline:"期限の記載なし",
+  check:"原文との照合（金額・日付・時刻・電話番号）",allOk:"原文の数字は すべて残っています。",someBad:"原文と合わないところがあります。下の ⚠ を原文で確かめてください。",
+  kept:"残っている",missing:"やさしい日本語・やることに入っていません",added:"原文にありません（AI が足したかもしれません）",none:"原文に 金額・日付・時刻・電話番号は ありませんでした。",
+  noteText:"AI を使わない決まった規則で、貼った文面と照らしています。",notePhoto:"写真から Gemini が書き写した文字と照らしています。写真の読み違いは この照合では見つかりません。",
+  kind:{date:"日付",amount:"金額",time:"時刻",phone:"電話"}},
  en:{title:"Plain Japanese Window",sub:"Just take a photo of the letter. Get plain Japanese, your own language, and a short list of what to do.",
   lang:"Your language",key:"Gemini API key (AI Studio)",keyPh:"Leave empty for demo mode",pick:"Choose a photo of the letter, or paste its text",
   textPh:"Or paste the text of the letter here",go:"Read it",sample:"Try a sample letter",easy:"Plain Japanese",todo:"What to do",
   modeDemo:"Demo mode: no key is set, so a prepared sample result is shown. Add a key and Gemini will read your letter for real.",
   modeLive:"Gemini mode: the key stays in this tab only and is sent only to Google's API.",
   needInput:"Add a photo or some text first",demoShown:"Showing demo result (no API key)",demoFallback:"Showing demo result (the sample for this language is in English)",
-  working:"Gemini is reading...",done:"Made with Gemini",error:"Error: ",toggle:"日本語",noDeadline:"No deadline stated"}
+  working:"Gemini is reading...",done:"Made with Gemini",error:"Error: ",toggle:"日本語",noDeadline:"No deadline stated",
+  check:"Check against the original (amounts, dates, times, phone numbers)",allOk:"Every number in the letter is still there.",someBad:"Something does not match the letter. Check each ⚠ against the original.",
+  kept:"kept",missing:"not in the plain Japanese or the to-do list",added:"not in the letter (the AI may have added it)",none:"The letter has no amounts, dates, times or phone numbers.",
+  noteText:"Checked with fixed rules, no AI, against the text you pasted.",notePhoto:"Checked against Gemini's own transcription of the photo. A misread photo cannot be caught by this check.",
+  kind:{date:"Date",amount:"Amount",time:"Time",phone:"Phone"}}
 };
 let ui="ja";
 try{ const q=new URLSearchParams(location.search).get("ui"); const s=localStorage.getItem("ui");
@@ -119,7 +133,8 @@ function applyUI(){
   $("key").placeholder=s.keyPh; $("t-pick").textContent=s.pick; $("text").placeholder=s.textPh;
   $("go").textContent=s.go; $("sample").textContent=s.sample; $("t-easy").textContent=s.easy; $("t-todo").textContent=s.todo;
   $("ui").textContent=s.toggle; refreshMode();
-  if(lastData) render(lastData.d,lastData.lang);
+  $("t-check").textContent=s.check;
+  if(lastData) render(lastData.d,lastData.lang,lastData.src,lastData.fromPhoto);
 }
 function refreshMode(){ $("mode").textContent=$("key").value.trim()?UI[ui].modeLive:UI[ui].modeDemo; }
 $("ui").onclick=()=>{ ui=ui==="ja"?"en":"ja"; try{localStorage.setItem("ui",ui)}catch(e){} applyUI(); };
@@ -133,17 +148,28 @@ $("file").onchange=e=>{
   r.readAsDataURL(f);
 };
 
-function render(d,lang){
-  lastData={d,lang};
+function renderCheck(src,d,fromPhoto){
+  const s=UI[ui];
+  if(!src||!window.PJWCheck){ $("checkcard").style.display="none"; return; }
+  const r=PJWCheck.check(src,d);
+  $("checkcard").style.display="block";
+  $("checksum").textContent=r.facts.length||r.added.length?(r.ok?"✓ "+s.allOk:"⚠ "+s.someBad):s.none;
+  const li=(f,cls,msg)=>`<li class="${cls}"><b>${cls?"⚠":"✓"} ${esc(s.kind[f.kind])}: ${esc(f.label)}</b> <small>${esc(msg)}</small></li>`;
+  $("check").innerHTML=r.missing.map(f=>li(f,"warn",s.missing)).join("")+r.added.map(f=>li(f,"warn",s.added)).join("")+r.kept.map(f=>li(f,"",s.kept)).join("");
+  $("checknote").textContent=fromPhoto?s.notePhoto:s.noteText;
+}
+function render(d,lang,src,fromPhoto){
+  lastData={d,lang,src,fromPhoto};
   $("mt-title").textContent=lang;
   $("easy").innerHTML=esc(d.easy).replace(/\n/g,"<br>");
   $("native").innerHTML=esc(d.native).replace(/\n/g,"<br>");
   $("todo").innerHTML=(d.todo||[]).slice(0,3).map(t=>`<li><b>${esc(t.what)}</b>${esc(t.when)}<br><span style="color:var(--sub)">${esc(t.note)}</span></li>`).join("");
+  renderCheck(src,d,fromPhoto);
   $("out").style.display="block";
 }
 function demo(lang){
   const m=DEMO[lang]||DEMO["English"];
-  render({easy:DEMO_EASY,native:m.native,todo:DEMO_TODO_JA.map((t,i)=>({...t,note:m.notes[i]}))},lang);
+  render({easy:DEMO_EASY,native:m.native,todo:DEMO_TODO_JA.map((t,i)=>({...t,note:m.notes[i]}))},lang,SAMPLE_TEXT,false);
   $("status").textContent=DEMO[lang]?UI[ui].demoShown:UI[ui].demoFallback;
 }
 
@@ -161,11 +187,12 @@ async function run(){
 1) easy: 「やさしい日本語」。一文を短く、難しい語は言い換え、漢字はひらがな中心。
 2) native: ${lang} への自然な翻訳（要点がそのまま分かること）。
 3) todo: 「いつまでに・何をするか」を最大3つ。each = {what: やることを やさしい日本語で, when: 期限や時期（書かれていなければ「${UI.ja.noDeadline}」。推測しない）, note: ${lang} での説明}。
-文面に無いことを足さない。JSON だけで答える。`;
+4) original: 手紙の文面を そのまま書き写したもの（写真なら読み取った文字。言い換えない・要約しない）。
+文面に無いことを足さない。金額・日付・時刻・電話番号は 原文の数字を そのまま使う。JSON だけで答える。`;
   const parts=[{text:sys}];
   if(imgB64) parts.push({inline_data:{mime_type:imgMime,data:imgB64}});
   if(text) parts.push({text:"手紙の文面:\n"+text});
-  const schema={type:"OBJECT",properties:{easy:{type:"STRING"},native:{type:"STRING"},todo:{type:"ARRAY",items:{type:"OBJECT",properties:{what:{type:"STRING"},when:{type:"STRING"},note:{type:"STRING"}},required:["what","when","note"]}}},required:["easy","native","todo"]};
+  const schema={type:"OBJECT",properties:{easy:{type:"STRING"},native:{type:"STRING"},todo:{type:"ARRAY",items:{type:"OBJECT",properties:{what:{type:"STRING"},when:{type:"STRING"},note:{type:"STRING"}},required:["what","when","note"]}},original:{type:"STRING"}},required:["easy","native","todo","original"]};
   try{
     // Try current Flash models in order (3.5 Flash twice); skip one that is retired (404), busy (429/503) or silent for 60 s.
     const body=JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json",responseSchema:schema}});
@@ -179,7 +206,8 @@ async function run(){
     }
     if(!res.ok) throw new Error(res.status+" "+(await res.text()).slice(0,200));
     const j=await res.json();
-    render(JSON.parse(j.candidates[0].content.parts[0].text),lang);
+    const d=JSON.parse(j.candidates[0].content.parts[0].text);
+    render(d,lang,text||d.original,!text);
     $("status").textContent=s.done;
   }catch(e){ $("status").textContent=s.error+e.message; }
   $("go").disabled=false;
