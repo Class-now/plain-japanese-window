@@ -1,0 +1,134 @@
+[
+  {
+    "id": "health-insurance",
+    "about": "The demo letter. Everything kept.",
+    "original": "国民健康保険料 納付のお知らせ\n令和8年度第6期分の保険料を下記のとおり納付してください。\n納付期限: 令和8年12月15日\n納付額: 12,400円\n納付場所: 区役所、銀行、コンビニエンスストア。ただし、同封の納付書をご持参ください。\n期限を過ぎると督促状を送付し、延滞金が加算されることがあります。",
+    "out": {
+      "easy": "国民健康保険の　お金を　はらってください。\n12月15日までに　12,400円　をはらいます。",
+      "native": "Pay 12,400 yen by December 15.",
+      "todo": [{ "what": "12,400円を用意する", "when": "12月15日まで" }]
+    },
+    "expect": { "facts": 2, "missing": [], "added": [] }
+  },
+  {
+    "id": "resident-tax-four-installments",
+    "about": "Four due dates and four amounts. The rewrite keeps only the first one: three dates and three amounts must be reported missing.",
+    "original": "住民税 納税通知書\n第1期 6月30日 23,000円\n第2期 8月31日 22,000円\n第3期 10月31日 22,000円\n第4期 1月31日 22,000円\n口座振替の方は各納期限の日に引き落とします。",
+    "out": {
+      "easy": "住民税を　4回に分けて　はらいます。\n1回目は　6月30日までに　23,000円です。",
+      "native": "Pay resident tax in four parts. The first is 23,000 yen by June 30.",
+      "todo": [{ "what": "23,000円をはらう", "when": "6月30日まで" }]
+    },
+    "expect": { "facts": 6, "missing": ["date:8/31", "date:10/31", "date:1/31", "amount:22000"], "added": [] }
+  },
+  {
+    "id": "school-trip",
+    "about": "Time with 半 and 午前, a fee, a date. The plain version writes ごぜん, which must still match.",
+    "original": "遠足のお知らせ\n11月20日（金）に高尾山へ遠足に行きます。\n集合: 午前8時半 正門前\n費用: 500円（当日、封筒に入れて持たせてください）\n雨天の場合は11月24日に延期します。",
+    "out": {
+      "easy": "11月20日に　山へ　えんそくに　行きます。\nごぜん8時半に　学校の門に　来てください。\nお金は　500円です。\n雨なら　11月24日に　なります。",
+      "native": "The school trip is on November 20. Come to the gate at 8:30 a.m. It costs 500 yen.",
+      "todo": [{ "what": "500円を　ふうとうに入れる", "when": "11月20日の朝" }]
+    },
+    "expect": { "facts": 4, "missing": [], "added": [] }
+  },
+  {
+    "id": "school-trip-drops-rain-date",
+    "about": "Same letter, but the rain date is lost in the rewrite.",
+    "original": "遠足のお知らせ\n11月20日（金）に高尾山へ遠足に行きます。\n集合: 午前8時半 正門前\n費用: 500円\n雨天の場合は11月24日に延期します。",
+    "out": {
+      "easy": "11月20日に　えんそくに　行きます。ごぜん8時半に　来てください。500円を　もってきてください。",
+      "native": "Trip on November 20, 8:30 a.m., 500 yen.",
+      "todo": []
+    },
+    "expect": { "facts": 4, "missing": ["date:11/24"], "added": [] }
+  },
+  {
+    "id": "invented-deadline",
+    "about": "The letter has no deadline; the model invents one. Must be reported as added.",
+    "original": "年金の手続きについて\n住所が変わった方は、年金事務所に届け出てください。\nお問い合わせ: 0570-05-1165",
+    "out": {
+      "easy": "引っこしたら　年金事務所に　知らせてください。\n12月31日までに　してください。",
+      "native": "If you moved, tell the pension office by December 31.",
+      "todo": [{ "what": "年金事務所に　知らせる", "when": "12月31日まで" }]
+    },
+    "expect": { "facts": 1, "missing": ["phone:0570051165"], "added": ["date:12/31"] }
+  },
+  {
+    "id": "no-deadline-correct",
+    "about": "Same letter, handled correctly: no date, phone number kept.",
+    "original": "年金の手続きについて\n住所が変わった方は、年金事務所に届け出てください。\nお問い合わせ: 0570-05-1165",
+    "out": {
+      "easy": "引っこしたら　年金事務所に　知らせてください。\nでんわ: 0570-05-1165",
+      "native": "If you moved, tell the pension office. Phone: 0570-05-1165",
+      "todo": [{ "what": "年金事務所に　知らせる", "when": "期限の記載なし" }]
+    },
+    "expect": { "facts": 1, "missing": [], "added": [] }
+  },
+  {
+    "id": "changed-amount",
+    "about": "The amount is copied wrong (12,400 -> 1,240). One missing, one added.",
+    "original": "納付額: 12,400円\n納付期限: 12月15日",
+    "out": {
+      "easy": "12月15日までに　1,240円を　はらいます。",
+      "native": "Pay 1,240 yen by December 15.",
+      "todo": []
+    },
+    "expect": { "facts": 2, "missing": ["amount:12400"], "added": ["amount:1240"] }
+  },
+  {
+    "id": "kanji-numerals",
+    "about": "A vertical-style letter written in kanji numerals. The plain version uses digits.",
+    "original": "保育料のお知らせ\n令和八年十二月二十五日までに、一万二千五百円を納めてください。",
+    "out": {
+      "easy": "12月25日までに　12,500円を　はらってください。",
+      "native": "Pay 12,500 yen by December 25.",
+      "todo": [{ "what": "12,500円を　はらう", "when": "12月25日まで" }]
+    },
+    "expect": { "facts": 2, "missing": [], "added": [] }
+  },
+  {
+    "id": "full-width-digits",
+    "about": "Full-width digits and a 万 amount in the original.",
+    "original": "粗大ごみ処理手数料　１万２００円\n収集日　１２月３日（木）\n申込先　０１２０－５３０－５３１",
+    "out": {
+      "easy": "大きい　ごみの　お金は　10,200円です。\n12月3日に　とりに来ます。\nでんわ　0120-530-531",
+      "native": "The fee is 10,200 yen. Pickup on December 3. Call 0120-530-531.",
+      "todo": [{ "what": "10,200円の　シールを　かう", "when": "12月3日より前" }]
+    },
+    "expect": { "facts": 3, "missing": [], "added": [] }
+  },
+  {
+    "id": "afternoon-time",
+    "about": "午後3時 in the original, ごご3時 in the plain version. A 24-hour 15:00 must also match.",
+    "original": "健康診断\n12月8日 午後3時から 区民センター",
+    "out": {
+      "easy": "12月8日　15:00から　けんこうしんだんが　あります。",
+      "native": "Health check on December 8 from 3 p.m.",
+      "todo": [{ "what": "区民センターへ行く", "when": "12月8日 ごご3時" }]
+    },
+    "expect": { "facts": 2, "missing": [], "added": [] }
+  },
+  {
+    "id": "amount-only-in-translation",
+    "about": "The plain version says 'the money' but the translation has the amount (Vietnamese uses a dot). Counted as kept.",
+    "original": "納付額: 12,400円",
+    "out": {
+      "easy": "お金を　はらってください。",
+      "native": "Vui lòng đóng 12.400 yên.",
+      "todo": []
+    },
+    "expect": { "facts": 1, "missing": [], "added": [] }
+  },
+  {
+    "id": "slash-dates",
+    "about": "A notice that writes dates as 2026/12/1 and times as 9:00.",
+    "original": "ごみ収集日の変更\n2026/12/1 から 燃やすごみ は 月・木 の 9:00 までに 出してください。",
+    "out": {
+      "easy": "12月1日から　もやすごみは　月よう日と　木よう日です。\nあさ　9時までに　出してください。",
+      "native": "From December 1, burnable garbage is Monday and Thursday, by 9:00.",
+      "todo": [{ "what": "ごみを　出す", "when": "月・木の　9時まで" }]
+    },
+    "expect": { "facts": 2, "missing": [], "added": [] }
+  }
+]
